@@ -302,5 +302,26 @@ sudo sed -i 's/GOVERNOR="ondemand"/GOVERNOR="performance"/g' /etc/init.d/cpufreq
 
 ### Configuration du Kernel
 
-Pour bien fonctionner, Ardupilot nécessite un kernel Real-Time (RT).
+Pour bien fonctionner, Ardupilot nécessite un kernel Real-Time (RT) au lieu d'un kernel regular.
+On va configurer le kernel v5.10.x-ti + RT.
 
+> Pour trouver la version la plus récente, regarder sur [elinux.org/Beagleboard](https://elinux.org/Beagleboard:BeagleBoneBlack_Debian#Kernel_Options), bien choisir un kernel qui comporte la mention `ti All BeagleBone Variants and BeagleBoard-X15 + RT` sinon Ardupilot pourrait ne pas fonctionner.
+
+Il faut tout d'abord mettre à jour les scripts fournit par BeagleBoard : 
+```console
+cd /opt/scripts && git pull
+```
+
+Mettre à jour le kernel : 
+```console
+sudo /opt/scripts/tools/update_kernel.sh --ti-rt-channel --lts-5_10
+```
+
+Spécifier le device tree binary à utiliser au démarrage : 
+```console
+sudo sed -i 's/#dtb=/dtb=am335x-boneblue.dtb/g' /boot/uEnv.txt
+```
+
+Rédemarrer la carte et vérifier qu'on peut s'y connecter en SSH.
+
+la carte devrait être prêtre à recevoir Ardupilot.
