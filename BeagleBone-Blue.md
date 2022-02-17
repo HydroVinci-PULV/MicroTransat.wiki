@@ -200,7 +200,7 @@ Entièrement open source et activement soutenu par une forte communauté, la per
 
 Téléchargez la dernière image de `buster-console` depuis https://rcn-ee.net/rootfs/bb.org/testing/ ([bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz](https://rcn-ee.net/rootfs/bb.org/testing/2022-02-03/buster-console/bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz) utilisé dans cet exemple).
 
-#### Note
+**Note**
 
 Si l'image [bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz](https://rcn-ee.net/rootfs/bb.org/testing/2022-02-03/buster-console/bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz) est trop vieille ou plus disponible, sur https://rcn-ee.net/rootfs/bb.org/testing/ regarder le dossier le plus récent qui contient un sous-dossier `...-buster` et choisir l'image correspondante.
 
@@ -210,8 +210,6 @@ Si le site n'est plus accessible, une version à été sauvergardé dans le doss
 
 **⚠️ Attention, puisque le BBB possède une mémoire flash eMMC, il faut télécharger la version de `buster-console` à flasher sur une eMMC.**
 
-
-> Ce tutoriel à été réaliser à partir d'une [version en anglais réalisée par Ardupilot](https://github.com/drtrigon/ardupilot_wiki/blob/master/common/source/docs/common-beagle-bone-blue.rst#connect-bbblue-to-a-ground-station-software).
 
 ## Flasher l'eMMC
 
@@ -364,7 +362,7 @@ Télécharger le dernier executable de ArduRover pour la carte `blue` depuis fir
 sudo wget -O /usr/bin/ardupilot/ardurover https://firmware.ardupilot.org/Rover/stable-4.1.4/blue/ardurover
 ```
 
-#### Note
+**Note**
 
 Dans le cas où l'executable n'existerait plus sur les serveurs de ArduPilot, la version utilisée ici est disponible dans le dossier `images` du projet.
 
@@ -377,3 +375,5 @@ Et finalement autoriser le service ardurover à se lancer au démarrage :
 ```console
 sudo systemctl enable ardurover.service
 ```
+
+> Ce tutoriel à été réaliser à partir d'une [version en anglais réalisée par Ardupilot](https://github.com/drtrigon/ardupilot_wiki/blob/master/common/source/docs/common-beagle-bone-blue.rst#connect-bbblue-to-a-ground-station-software).
