@@ -194,9 +194,9 @@ Entièrement open source et activement soutenu par une forte communauté, la per
 </tr>
 </table>
 
-## Préparation pour Ardupilot
+# Préparation pour Ardupilot
 
-### Téléchargement de Debian
+## Téléchargement de Debian
 
 Téléchargez la dernière image de `buster-console` depuis https://rcn-ee.net/rootfs/bb.org/testing/ ([bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz](https://rcn-ee.net/rootfs/bb.org/testing/2022-02-03/buster-console/bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz) utilisé dans cet exemple).
 
@@ -213,7 +213,7 @@ Si le site n'est plus accessible, une version à été sauvergardé dans le doss
 
 > Ce tutoriel à été réaliser à partir d'une [version en anglais réalisée par Ardupilot](https://github.com/drtrigon/ardupilot_wiki/blob/master/common/source/docs/common-beagle-bone-blue.rst#connect-bbblue-to-a-ground-station-software).
 
-### Flasher l'eMMC
+## Flasher l'eMMC
 
 Avant de flasher l'eMMC avec l'image, il faut flasher l'image sur une carte microSD (prévoir 4Go de mémoire pour être large). Je recommande l'outil [Balena Etcher](https://www.balena.io/etcher/) pour faire ça.
 
@@ -227,7 +227,7 @@ Lorsque le processus est terminé (prévoir entre 5 et 45min selon la vitesse  d
 
 Lorsque le BBB s'est bien éteint (plus aucune LED allumée), il faut retirer la carte microSD sinon au prochain démarrage le processus de flash recommencera.
 
-### Configurer internet
+## Configurer internet
 
 la carte BBB à la particularité de créer un réseau local (intervals d'ip 192.168.7.0/24 et 192.168.6.0/24) et de le partager via son port microUSB avec un PC qui y serait connecté.
 
@@ -264,14 +264,14 @@ Si tout s'est bien passé la LED verte au centre de la carte devrait être allum
 
 Pour connaître l'addresse IP fournit par le wifi : `ip addr`
 
-### Config SUDO
+## Config SUDO
 
 Pour simplifier la configuration de la carte et son utilisation, on va retirer la nécessité de donner le mot de passe du compte lorsqu'on souhaite utiliser `sudo` :
 ```bash
 echo "debian ALL=(ALL) NOPASSWD: ALL" | sudo tee -a /etc/sudoers.d/debian >/dev/null
 ```
 
-### Installation des packages nécessaires
+## Installation des packages nécessaires
 
 Installer `locales` (sans quoi de nombreux programmes ne fonctionneront pas)
 ```console
@@ -293,14 +293,14 @@ sudo apt install -y git
 sudo apt-get install -y cpufrequtils # devrait déjà être installé
 ```
 
-### Configuration du CPU
+## Configuration du CPU
 
 Réglez le profil du CPU sur "Performance" :
 ```console
 sudo sed -i 's/GOVERNOR="ondemand"/GOVERNOR="performance"/g' /etc/init.d/cpufrequtils
 ```
 
-### Configuration du Kernel
+## Configuration du Kernel
 
 Pour bien fonctionner, Ardupilot nécessite un kernel Real-Time (RT) au lieu d'un kernel regular.
 On va configurer le kernel v5.10.x-ti + RT.
@@ -325,3 +325,55 @@ sudo sed -i 's/#dtb=/dtb=am335x-boneblue.dtb/g' /boot/uEnv.txt
 Rédemarrer la carte et vérifier qu'on peut s'y connecter en SSH.
 
 la carte devrait être prêtre à recevoir Ardupilot.
+
+# Installation d'Ardupilot
+
+## Création du service Ardurover
+
+Créer un fichier de service vide pour que ardupilot démarre automatiquement au démarrage et fonctionne en arrière-plan :
+```console
+sudo nano /lib/systemd/system/ardurover.service
+```
+
+Y copier le contenu suivant : 
+```
+[Unit]
+Description=ArduRover Service
+After=networking.service
+StartLimitIntervalSec=0
+Conflicts=arducopter.service arduplane.service antennatracker.service
+
+[Service]
+ExecStart=/usr/bin/ardupilot/ardurover -C tcp:0.0.0.0:1243:wait
+Restart=on-failure
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Créer le dossier qui va accueillir le programme ardurover : 
+```console
+sudo mkdir -p /usr/bin/ardupilot
+```
+
+## Télécharger ArduRover
+
+Télécharger le dernier executable de ArduRover pour la carte `blue` depuis firmware.ardupilot.org (ici on télécharge [Rover/stable-4.1.4/blue/ardurover](https://firmware.ardupilot.org/Rover/stable-4.1.4/blue/ardurover) et le copier dans le dossier `/usr/bin/ardupilot` : 
+```console
+sudo wget -O /usr/bin/ardupilot/ardurover https://firmware.ardupilot.org/Rover/stable-4.1.4/blue/ardurover
+```
+
+#### Note
+
+Dans le cas où l'executable n'existerait plus sur les serveurs de ArduPilot, la version utilisée ici est disponible dans le dossier `images` du projet.
+
+Mettre à jour les permissions du programme : 
+```console
+sudo chmod 0755 /usr/bin/ardupilot/a*
+```
+
+Et finalement autoriser le service ardurover à se lancer au démarrage : 
+```console
+sudo systemctl enable ardurover.service
+```
