@@ -16,6 +16,8 @@ Entièrement open source et activement soutenu par une forte communauté, la per
 
 ## Fiche technique
 
+![beagle-bone-blue-annotated-removebg-preview](https://user-images.githubusercontent.com/25278917/154503607-5197f43c-c4e9-45d0-a9ea-20b1eeabe7e0.png)
+
 <table>
     <tr>
         <td>Type</td>
@@ -191,3 +193,114 @@ Entièrement open source et activement soutenu par une forte communauté, la per
 <td>---</td>
 </tr>
 </table>
+
+## Préparation pour Ardupilot
+
+### Téléchargement de Debian
+
+Téléchargez la dernière image de `buster-console` depuis https://rcn-ee.net/rootfs/bb.org/testing/ ([bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz](https://rcn-ee.net/rootfs/bb.org/testing/2022-02-03/buster-console/bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz) utilisé dans cet exemple).
+
+#### Note
+
+Si l'image [bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz](https://rcn-ee.net/rootfs/bb.org/testing/2022-02-03/buster-console/bone-eMMC-flasher-debian-10.11-console-armhf-2022-02-03-1gb.img.xz) est trop vieille ou plus disponible, sur https://rcn-ee.net/rootfs/bb.org/testing/ regarder le dossier le plus récent qui contient un sous-dossier `...-buster` et choisir l'image correspondante.
+
+On peut également utiliser les images `...-iot` mais elle sont plus volumineuse et contiennent des services qui utilisent le CPU et la RAM inutilement.
+
+Si le site n'est plus accessible, une version à été sauvergardé dans le dossier `images` du projet.
+
+**⚠️ Attention, puisque le BBB possède une mémoire flash eMMC, il faut télécharger la version de `buster-console` à flasher sur une eMMC.**
+
+
+> Ce tutoriel à été réaliser à partir d'une [version en anglais réalisée par Ardupilot](https://github.com/drtrigon/ardupilot_wiki/blob/master/common/source/docs/common-beagle-bone-blue.rst#connect-bbblue-to-a-ground-station-software).
+
+### Flasher l'eMMC
+
+Avant de flasher l'eMMC avec l'image, il faut flasher l'image sur une carte microSD (prévoir 4Go de mémoire pour être large). Je recommande l'outil [Balena Etcher](https://www.balena.io/etcher/) pour faire ça.
+
+Lorsque c'est finit, placer la microSD dans le slot sur le BBB et alimenter la carte.
+
+Les LED usr 0 à 3 devrait clignoter rapidement le temps du démarrage du programme de flash.
+
+Lorsque le processus de flash sur l'eMMC démarre, les LED devrait afficher une animation comme une barre de chargement indetérminée (balyage de gauche à droite, puis inverse).
+
+Lorsque le processus est terminé (prévoir entre 5 et 45min selon la vitesse  de la carte microSD), les 4 LED devraient être allumé, puis la carte s'éteindra automatiquement.
+
+Lorsque le BBB s'est bien éteint (plus aucune LED allumée), il faut retirer la carte microSD sinon au prochain démarrage le processus de flash recommencera.
+
+### Configurer internet
+
+la carte BBB à la particularité de créer un réseau local (intervals d'ip 192.168.7.0/24 et 192.168.6.0/24) et de le partager via son port microUSB avec un PC qui y serait connecté.
+
+> ⚠️ ce réseau ne fournit pas internet
+
+Avec la carte branchée sur un PC, on va se connecter en SSH :
+```bash
+ssh debian@192.168.7.2
+```
+
+> Si cela ne fonctionne pas, tenter avec l'ip `192.168.6.2`
+
+Le mot de passe par défaut est censé être `temppwd`, mais si ce n'est pas le cas il sera affiché dans le message de bienvenue du SSH.
+
+Pour configurer une connexion wifi :
+```console
+debian@beaglebone:~$ connmanctl
+connmanctl> enable wifi
+Enabled wifi # il s'agit d'un message d'information
+connmanctl> scan wifi
+Scan completed for wifi # attendre que la console affiche que les wifi ont été scanné.
+connmanctl> services
+# devrait afficher la liste des wifi. Ex:
+SSIDdeMonWifi     wifi_506583d4fc5e_544e434150413937414239_managed_psk
+connmanctl> agent on
+Agent registered
+connmanctl> connect wifi_506583d4fc5e_544e434150413937414239_managed_psk
+Passphrase? xxxxxxxxxxx
+connected wifi_506583d4fc5e_544e434150413937414239_managed_psk # attendre le message de connexion
+connmanctl> quit
+```
+
+Si tout s'est bien passé la LED verte au centre de la carte devrait être allumée.
+
+Pour connaître l'addresse IP fournit par le wifi : `ip addr`
+
+### Config SUDO
+
+Pour simplifier la configuration de la carte et son utilisation, on va retirer la nécessité de donner le mot de passe du compte lorsqu'on souhaite utiliser `sudo` :
+```bash
+echo "debian ALL=(ALL) NOPASSWD: ALL" | sudo tee -a /etc/sudoers.d/debian >/dev/null
+```
+
+### Installation des packages nécessaires
+
+Installer `locales` (sans quoi de nombreux programmes ne fonctionneront pas)
+```console
+sudo apt -y update
+sudo apt install -y locales
+sudo dpkg-reconfigure locales
+```
+
+> Si à la suite de apt update vous tomber sur l'erreur : `Release file is not yet valid`, il suffit de vérifier que la date sur la carte est bonne avec la commande `date` et de relancer la commande
+
+Mettre à jour l'OS :
+```console
+sudo apt -y dist-upgrade
+```
+
+Installation des packages requis :
+```console
+sudo apt install -y git
+sudo apt-get install -y cpufrequtils # devrait déjà être installé
+```
+
+### Configuration du CPU
+
+Réglez le profil du CPU sur "Performance" :
+```console
+sudo sed -i 's/GOVERNOR="ondemand"/GOVERNOR="performance"/g' /etc/init.d/cpufrequtils
+```
+
+### Configuration du Kernel
+
+Pour bien fonctionner, Ardupilot nécessite un kernel Real-Time (RT).
+
