@@ -13,18 +13,25 @@ Le module dispose de deux headers à 4-pin sur le pcb.
 ### Header 1 x 4 (côté données)
 
 `RO` = Sortie du récepteur.  Se connecte à une broche série `RX` sur le microcontrôleur.
+
 `RE` = Receiver Enable.  Actif = `LOW`.  Se connecte à une broche de sortie numérique sur un microcontrôleur. `LOW` pour activer le récepteur, `HIGH` pour activer l'émetteur.
+
 `DE` = Émetteur Enable.  Actif = `HIGH`.  Typiquement jumelé à la broche RE.
+
 `DI` = Entrée émetteur.  Se connecte à la broche série TX du microcontrôleur.
 
 ### Header 1 x 4 (côté sortie)
 
 `VCC` = 5V
+
 `B` = Ligne de données `B` inversée.
+
 `A` = Ligne de données `A` non inversée.
+
 `GND` = Terre
 
 ### Bornier à vis 1 x 2 (côté sortie)
 
 `B` = Ligne inversée des données `B`. Se connecte à `B` sur le module distant
+
 `A` = Ligne de données `A` non inversée.  Se connecte à `A` sur le module distant
